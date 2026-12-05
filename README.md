@@ -9,10 +9,6 @@ My notes, exercises, and CUDA experiments while studying *Programming Massively 
 
 Each chapter has a README for explanations and exercises, with programs in its `code/` directory.
 
-## Existing code
-
-The matrix multiplication example is in the [Chapter 2 code directory](chapter-02-heterogeneous_data_parallel_computing/code/), and Chapter 3 solutions are in `chapter-03-multidimensional_grids_and_data/code/`. The standalone `hello.cu` example remains at the repository root.
-
 ## Getting started
 
 Install the CUDA Toolkit and an NVIDIA driver compatible with your GPU. Individual exercise READMEs should record their build commands and requirements. For a standalone CUDA source file, a typical Windows command is:
