@@ -3,9 +3,22 @@
 #include<vector>
 using std::cout;
 
-__global__ void matmulKernel(const float *A, const float *B, float *C, int M, int K, int N) {
-    int col = blockIdx.x*blockDim.x + threadIdx.x;
+__global__ void matmulRowKernel(const float *A, const float *B, float *C, int M, int K, int N) {
+    int row = blockIdx.x*blockDim.x + threadIdx.x;
     
+    if (row < M) {
+        for (int col=0; col<N; col++) {
+            float sum = 0.f;
+            for (int i=0; i<K; i++) {
+                sum += A[row*K + i] * B[i*N + col];
+            }
+            C[row*N + col] = sum;
+        }
+    }
+}
+
+__global__ void matmulColKernel(const float *A, const float *B, float *C, int M, int K, int N) {
+    int col = blockIdx.x*blockDim.x + threadIdx.x;
     if (col < N) {
         for (int row=0; row<M; row++) {
             float sum = 0.f;
@@ -17,15 +30,8 @@ __global__ void matmulKernel(const float *A, const float *B, float *C, int M, in
     }
 }
 
-void launchKernel(const float *A_d, const float *B_d, float *C_d, int M, int K, int N) {
-    int threadsPerBlock = 256;
-    int blocksPerGrid = (M + threadsPerBlock - 1)/threadsPerBlock;
-
-    matmulKernel <<< blocksPerGrid, threadsPerBlock >>> (A_d, B_d, C_d, M, K, N);
-}
-
 int main() {
-    int M = 400, K = 300, N = 200;
+    int M = 200, K = 300, N = 400;
 
     size_t size_A = M * K * sizeof(float);
     size_t size_B = K * N * sizeof(float);
@@ -35,10 +41,6 @@ int main() {
     std::vector<float> A_h(M * K, 1.0f);
     std::vector<float> B_h(K * N, 2.0f);
     std::vector<float> C_h(M * N, 0.0f);
-    
-    // Initialize A (all 1s) and B (all 2s)
-    for (int i = 0; i < M * K; ++i) A_h[i] = 1.0f;
-    for (int i = 0; i < K * N; ++i) B_h[i] = 2.0f;
 
     // 2. Allocate Device memory
     float *A_d, *B_d, *C_d;
@@ -51,8 +53,17 @@ int main() {
     cudaMemcpy(B_d, B_h.data(), size_B, cudaMemcpyHostToDevice);
 
 
-    // 4. Launch kernel
-    launchKernel(A_d, B_d, C_d, M, K, N);
+    // 4. Launch each kernel and check its result independently.
+    const int threadsPerBlock = 256;
+    for (int mode = 0; mode < 2; ++mode) {
+    cudaMemset(C_d, 0, size_C);
+    if (mode == 0) {
+        int blocksPerGrid = (M + threadsPerBlock - 1)/threadsPerBlock;
+        matmulRowKernel<<<blocksPerGrid, threadsPerBlock>>>(A_d, B_d, C_d, M, K, N);
+    } else {
+        int blocksPerGrid = (N + threadsPerBlock - 1)/threadsPerBlock;
+        matmulColKernel<<<blocksPerGrid, threadsPerBlock>>>(A_d, B_d, C_d, M, K, N);
+    }
 
     cudaError_t err = cudaGetLastError();
     if (err != cudaSuccess) {
@@ -69,13 +80,13 @@ int main() {
     // 5. Copy result back from Device to Host
     cudaMemcpy(C_h.data(), C_d, size_C, cudaMemcpyDeviceToHost);
 
-    // Print result C (each element should be 1*2 + 1*2 + 1*2 ...K times = 600.0)
-    printf("Result Matrix C (%dx%d):\n", M, N);
-    for (int r = 0; r < M; ++r) {
-        for (int c = 0; c < N; ++c) {
-            printf("%6.1f ", C_h[r * N + c]);
+    for (float value : C_h) {
+        if (value != 2.0f * K) {
+            std::cerr << (mode == 0 ? "Row" : "Column") << " kernel produced an incorrect result\n";
+            return 1;
         }
-        printf("\n");
+    }
+    std::cout << (mode == 0 ? "Row" : "Column") << " kernel: result verified\n";
     }
 
     cudaFree(A_d);

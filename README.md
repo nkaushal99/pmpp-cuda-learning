@@ -4,13 +4,14 @@ My notes, exercises, and CUDA experiments while studying *Programming Massively 
 
 ## Chapters
 
-- [Chapter 3](chapters/ch03/README.md)
+- [Chapter 2 — Heterogeneous data parallel computing](chapter-02-heterogeneous_data_parallel_computing/README.md)
+- [Chapter 3 — Multidimensional grids and data](chapter-03-multidimensional_grids_and_data/README.md)
 
-Add a directory under `chapters/` as you begin each chapter. Use [the exercise template](templates/exercise/README.md) to document a question and its solution together.
+Each chapter has a README for explanations and exercises, with programs in its `code/` directory.
 
 ## Existing code
 
-The original examples remain at the repository root and in `chapter_3/`. The Chapter 3 index links to the existing exercises.
+The matrix multiplication example is in the [Chapter 2 code directory](chapter-02-heterogeneous_data_parallel_computing/code/), and Chapter 3 solutions are in `chapter-03-multidimensional_grids_and_data/code/`. The standalone `hello.cu` example remains at the repository root.
 
 ## Getting started
 
