@@ -1,0 +1,14 @@
+# Build products and local IDE files
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+build/
+.vs/
+.vscode/
+
+# Local reference materials
+*.pdf
