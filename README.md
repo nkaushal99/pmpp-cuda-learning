@@ -6,6 +6,7 @@ My notes, exercises, and CUDA experiments while studying *Programming Massively 
 
 - [Chapter 2 — Heterogeneous data parallel computing](chapter-02-heterogeneous_data_parallel_computing/README.md)
 - [Chapter 3 — Multidimensional grids and data](chapter-03-multidimensional_grids_and_data/README.md)
+- [Chapter 4 — Compute architecture and scheduling](chapter-04-compute_architecture_and_scheduling/README.md)
 
 Each chapter has a README for explanations and exercises, with programs in its `code/` directory.
 
