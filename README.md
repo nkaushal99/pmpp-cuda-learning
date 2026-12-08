@@ -8,6 +8,7 @@ My notes, exercises, and CUDA experiments while studying *Programming Massively 
 - [Chapter 3 — Multidimensional grids and data](chapter-03-multidimensional_grids_and_data/README.md)
 - [Chapter 4 — Compute architecture and scheduling](chapter-04-compute_architecture_and_scheduling/README.md)
 - [Chapter 5 — Memory architecture and data locality](chapter-05-memory_architecture_and_data_locality/README.md)
+- [Chapter 6 — Performance considerations](chapter-06-performance_considerations/README.md)
 
 Each chapter has a README for explanations and exercises, with programs in its `code/` directory.
 
